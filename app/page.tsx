@@ -33,6 +33,22 @@ const ANALYSES = [
       </svg>
     ),
   },
+  {
+    href: "/basis",
+    title: "Bond–CDS basis",
+    text: "CDX names whose bond–CDS basis sits 2+ standard deviations from its 6m, 1y or 2y norm, with each issuer's basis history and the bond paired on every date.",
+    art: (
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <rect x="6" y="36" width="148" height="28" rx="3" className="band" />
+        <line x1="6" y1="50" x2="154" y2="50" className="ax" strokeDasharray="4 3" />
+        <polyline
+          points="6,52 20,48 34,55 48,46 62,51 76,44 90,49 104,40 118,30 132,22 146,16 154,12"
+          className="ln"
+        />
+        <circle cx="154" cy="12" r="5" style={{ fill: "var(--s8)" }} />
+      </svg>
+    ),
+  },
 ];
 
 export default function Home() {

@@ -113,3 +113,17 @@ td.move .bar.favourable { background: var(--s1); }
 td.move b { position: relative; }
 td.muted { color: var(--ink2); }
 @media (max-width: 600px) { td.move .bar { display: none; } }
+
+/* ---- basis ---- */
+.card .band { fill: var(--axis); opacity: 0.35; }
+.card .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.range-chart { width: 100%; margin-top: 8px; }
+.issuers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; margin-top: 12px; }
+.issuer { border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 4px; }
+.issuer-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.issuer-nums { display: flex; gap: 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.issuer-chart { position: relative; height: 200px; }
+.issuer .muted { color: var(--ink2); font-size: 13px; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; }
+.zpos { color: var(--s8); }
+.zneg { color: var(--s1); }

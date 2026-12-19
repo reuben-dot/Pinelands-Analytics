@@ -7,6 +7,7 @@ Corporate bond analysis on the equity-alpha BigQuery data (`Source_Tables.Univer
 | `/` | Landing page linking the analyses |
 | `/relative-value` | Four-quadrant scatter of on-the-run benchmark bonds: z-score vs benchmark (x) against own spread percentile (y), over 3m / 6m / 1y |
 | `/movers` | Top movers over 5, 10, 20 or 60 trading days, both directions: spread change (bp) for investment grade, price change (points) for high yield |
+| `/basis` | Bond–CDS basis for CDX IG/HY names (`Universal_Basis`): names 2σ+ from their 6m / 1y / 2y norm, a range chart of every name against its normal band, and a basis history chart per issuer showing the 5y benchmark bond paired on each date |
 
 Both analyses share the same filters: sector, grade (investment grade picks Aaa–Baa and the 10y; high yield picks Ba and below and the 5y), rating bucket, benchmark tenor (5y, 10y, 30y), ticker/issuer search, and the as-of date. "Clear all filters" resets them.
 
@@ -34,6 +35,10 @@ browser ──► /api/bonds or /api/movers ?date=YYYY-MM-DD ──► BigQuery 
 | `app/api/bonds/route.ts` | Relative value: parameterised query for one date; on-the-run bonds only |
 | `app/api/movers/route.ts` | Top movers: each bond's OAS and price now vs 5/10/20/60 trading days back (dates present in the table) |
 | `components/Movers.tsx` | Movers filters, summary figures and the two ranked tables |
+| `lib/basis.ts` | Basis types, norm windows, minimum history per window, z-score |
+| `app/api/basis/route.ts` | Paired names on the as-of date with basis mean / std / count over 6m, 1y, 2y |
+| `app/api/basis/series/route.ts` | Daily basis history (with the paired bond each day) for up to 60 names |
+| `components/Basis.tsx` | Basis filters, highlights, range chart and per-issuer small multiples |
 | `middleware.ts` | Site password on every page and API route |
 | `components/BondChart.tsx` | Chart, filters, quadrant counts, table |
 | `lib/bonds.ts` | Types, sector colour groups, rating buckets, labels |
@@ -119,6 +124,7 @@ npm run dev
 ## Data notes
 
 - The pipeline stopped receiving new data in late Aug 2026; the last good market date is **2026-09-04** (the page's default). 2026-09-07 was Labor Day and repeats 9/4's values.
-- A snapshot of the pipeline output as of that date is in `equity-alpha.Snapshots` (`Universal_NOCOLLT_20260904`, `Universal_1stLIEN_20260904`, `Universal_2ndLIEN_20260904`), outside the nightly rebuild.
+- Snapshots of the pipeline output as of that date are in `equity-alpha.Snapshots`, outside the nightly rebuild: `Universal_NOCOLLT_20260904`, `Universal_1stLIEN_20260904`, `Universal_2ndLIEN_20260904`, `Universal_Basis_20260904`, `CDS_Data_CLEAN_20260904`, `Universal_CDX_Issuers_20260904`. Set `BQ_DATASET=Snapshots` with `BQ_TABLE` / `BQ_BASIS_TABLE` to read them.
+- Basis = 5y CDS conventional spread − OAS of the paired ~5y benchmark bond. The paired bond rolls over time (most names used 2–4 bonds over two years), which shows as dotted lines on the issuer charts. On 2026-09-07 (Labor Day) Markit published CDS but the bond leg is a copy of 9/4, so that day's basis is unreliable.
 - Each query scans roughly 0.75 GB (the table is clustered by ticker, not partitioned by date), so about half a cent per uncached load on on-demand pricing.
 - Quadrant labels assume `z_*` measures the bond's spread against its benchmark index and `OAS_percentile_CUSIP_*` measures the bond's own outright spread history.
