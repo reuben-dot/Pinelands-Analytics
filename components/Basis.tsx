@@ -156,7 +156,11 @@ function IssuerChart({ name, points, win, sigma, theme }: { name: BasisName; poi
           <span className={z != null && z > 0 ? "zpos" : "zneg"}>{z == null ? "–" : `${signed(z, 1)}σ`}</span>
         </div>
       </div>
-      <div ref={el} className="issuer-chart">{!points && <span className="muted loading">Loading history…</span>}</div>
+      <div className="issuer-chart">
+        {/* ECharts owns this element's contents; keep React children out of it. */}
+        <div ref={el} className="issuer-canvas" />
+        {!points && <span className="muted loading">Loading history…</span>}
+      </div>
     </div>
   );
 }

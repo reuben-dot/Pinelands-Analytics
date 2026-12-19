@@ -123,7 +123,8 @@ td.muted { color: var(--ink2); }
 .issuer-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
 .issuer-nums { display: flex; gap: 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
 .issuer-chart { position: relative; height: 200px; }
+.issuer-canvas { position: absolute; inset: 0; }
 .issuer .muted { color: var(--ink2); font-size: 13px; }
-.loading { position: absolute; inset: 0; display: grid; place-items: center; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .zpos { color: var(--s8); }
 .zneg { color: var(--s1); }
