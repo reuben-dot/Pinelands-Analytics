@@ -60,13 +60,13 @@ export async function GET(req: Request) {
            z_3m, z_6m, z_1y, OAS_percentile_CUSIP_3m, OAS_percentile_CUSIP_6m, OAS_percentile_CUSIP_1y,
            OTR_3m, OTR_6m, OTR_1y, Cusip
     FROM \`${PROJECT}.${DATASET}.${TABLE}\`
-    WHERE Date = @date AND 'Y' IN (OTR_3m, OTR_6m, OTR_1y)`;
+    WHERE Date = DATE(@date) AND 'Y' IN (OTR_3m, OTR_6m, OTR_1y)`;
 
   try {
     const [rows] = await bigquery().query({
       query,
       params: { date },
-      types: { date: "DATE" },
+      useLegacySql: false,
       location: "US",
       labels: { app: "pinelands-analytics" },
     });
@@ -92,10 +92,14 @@ export async function GET(req: Request) {
       cusip: String(r.Cusip ?? ""),
     }));
 
+    console.log(`bonds ${date}: ${bonds.length} rows from ${PROJECT}.${DATASET}.${TABLE}`);
     const body: BondsResponse = { date, fetchedAt: new Date().toISOString(), bonds };
     return NextResponse.json(body, {
-      // Data changes at most once a day; let Vercel's CDN serve repeats.
-      headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" },
+      // Data changes at most once a day; let Vercel's CDN serve repeats — but never cache an empty answer.
+      headers: {
+        "Cache-Control": bonds.length ? "public, s-maxage=21600, stale-while-revalidate=86400" : "no-store",
+        "X-Row-Count": String(bonds.length),
+      },
     });
   } catch (err) {
     console.error("BigQuery query failed", err);
