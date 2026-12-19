@@ -6,7 +6,7 @@ A single-page Next.js app that plots on-the-run 5, 10 and 30-year benchmark bond
 - **y axis:** the bond's own spread percentile over the same window, 0 to 100
 - **colour:** sector (17 Bloomberg L3 sectors folded into 8 colour groups)
 - **hover:** full description, issuer, sector, rating, OAS vs benchmark, 1m change, price, yield, duration, size, CUSIP
-- **filters:** sector, rating bucket, z-score and percentile ranges, ticker/issuer search; sortable table below
+- **filters:** sector, rating bucket, benchmark tenor (5y, 10y, 30y), z-score and percentile ranges, ticker/issuer search; sortable table below
 
 Data comes live from BigQuery (`equity-alpha.Source_Tables.Universal_NOCOLLT`) through a server route, so no credentials reach the browser.
 

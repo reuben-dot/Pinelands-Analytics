@@ -17,6 +17,7 @@ import {
 } from "@/lib/bonds";
 
 const DEFAULT_DATE = "2026-09-04";
+const TENORS = [5, 10, 30];
 type SortKey = "ticker" | "description" | "rating" | "sector" | "bench" | "oas" | "z" | "pct";
 
 const esc = (v: unknown) =>
@@ -39,6 +40,7 @@ export default function BondChart() {
   const [win, setWin] = useState<Window>("3m");
   const [sectors, setSectors] = useState<Set<string>>(() => new Set(GROUPS.map((g) => g.key)));
   const [ratings, setRatings] = useState<Set<string>>(() => new Set(RATINGS.map((r) => r.key)));
+  const [tenors, setTenors] = useState<Set<string>>(() => new Set(TENORS.map(String)));
   const [zRange, setZRange] = useState<[number, number]>([-3, 3]);
   const [pRange, setPRange] = useState<[number, number]>([0, 100]);
   const [query, setQuery] = useState("");
@@ -86,10 +88,11 @@ export default function BondChart() {
 
   const bonds = useMemo(() => data?.bonds ?? [], [data]);
 
-  const { list, noHistory, sectorCounts, ratingCounts } = useMemo(() => {
+  const { list, noHistory, sectorCounts, ratingCounts, tenorCounts } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const sectorCounts: Record<string, number> = {};
     const ratingCounts: Record<string, number> = {};
+    const tenorCounts: Record<string, number> = {};
     let noHistory = 0;
     const list: Bond[] = [];
     for (const b of bonds) {
@@ -97,8 +100,10 @@ export default function BondChart() {
       const g = groupOf(b.sector);
       const rb = ratingBucket(b.rating);
       sectorCounts[g] = (sectorCounts[g] || 0) + 1;
+      const tn = String(b.tenor);
       ratingCounts[rb] = (ratingCounts[rb] || 0) + 1;
-      if (!sectors.has(g) || !ratings.has(rb)) continue;
+      tenorCounts[tn] = (tenorCounts[tn] || 0) + 1;
+      if (!sectors.has(g) || !ratings.has(rb) || !tenors.has(tn)) continue;
       if (q && !`${b.ticker} ${b.issuer} ${b.description}`.toLowerCase().includes(q)) continue;
       const z = b.z[win];
       const p = b.pct[win];
@@ -111,8 +116,8 @@ export default function BondChart() {
       if (zc < zRange[0] || zc > zRange[1] || pc < pRange[0] || pc > pRange[1]) continue;
       list.push(b);
     }
-    return { list, noHistory, sectorCounts, ratingCounts };
-  }, [bonds, win, sectors, ratings, query, zRange, pRange]);
+    return { list, noHistory, sectorCounts, ratingCounts, tenorCounts };
+  }, [bonds, win, sectors, ratings, tenors, query, zRange, pRange]);
 
   // Draw the chart.
   useEffect(() => {
@@ -268,6 +273,7 @@ export default function BondChart() {
   const resetFilters = () => {
     setSectors(new Set(GROUPS.map((g) => g.key)));
     setRatings(new Set(RATINGS.map((r) => r.key)));
+    setTenors(new Set(TENORS.map(String)));
     setZRange([-3, 3]);
     setPRange([0, 100]);
     setQuery("");
@@ -348,6 +354,15 @@ export default function BondChart() {
           <button key={r.key} id={`rat-${r.key}`} className="chip" aria-pressed={ratings.has(r.key)} onClick={() => toggle(ratings, r.key, setRatings)}>
             {r.name}
             <b>{ratingCounts[r.key] || 0}</b>
+          </button>
+        ))}
+      </div>
+      <div className="lbl">Benchmark tenor</div>
+      <div className="chips">
+        {TENORS.map((t) => (
+          <button key={t} id={`ten-${t}`} className="chip" aria-pressed={tenors.has(String(t))} onClick={() => toggle(tenors, String(t), setTenors)}>
+            {t}y
+            <b>{tenorCounts[String(t)] || 0}</b>
           </button>
         ))}
       </div>
