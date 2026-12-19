@@ -1,4 +1,6 @@
 import { BigQuery } from "@google-cloud/bigquery";
+import { getVercelOidcToken } from "@vercel/functions/oidc";
+import { ExternalAccountClient } from "google-auth-library";
 import { NextResponse } from "next/server";
 import type { Bond, BondsResponse } from "@/lib/bonds";
 
@@ -11,12 +13,31 @@ const DEFAULT_DATE = "2026-09-04";
 const IDENT = /^[A-Za-z0-9_-]+$/;
 
 let client: BigQuery | null = null;
+
+// Keyless sign-in: Vercel issues a short-lived OIDC token for this deployment, Google's
+// Workload Identity Federation swaps it for access as the read-only service account.
+// (The organization blocks service account keys, so no key is stored anywhere.)
 function bigquery(): BigQuery {
   if (client) return client;
-  const raw = process.env.GCP_SERVICE_ACCOUNT_KEY;
-  if (!raw) throw new Error("GCP_SERVICE_ACCOUNT_KEY is not set");
-  const credentials = JSON.parse(raw);
-  client = new BigQuery({ projectId: PROJECT, credentials });
+  const projectNumber = process.env.GCP_PROJECT_NUMBER;
+  const pool = process.env.GCP_WORKLOAD_IDENTITY_POOL_ID;
+  const provider = process.env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID;
+  const serviceAccount = process.env.GCP_SERVICE_ACCOUNT_EMAIL;
+  if (!projectNumber || !pool || !provider || !serviceAccount) {
+    throw new Error(
+      "Missing GCP_PROJECT_NUMBER, GCP_WORKLOAD_IDENTITY_POOL_ID, GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID or GCP_SERVICE_ACCOUNT_EMAIL",
+    );
+  }
+  const authClient = ExternalAccountClient.fromJSON({
+    type: "external_account",
+    audience: `//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/${pool}/providers/${provider}`,
+    subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+    token_url: "https://sts.googleapis.com/v1/token",
+    service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${serviceAccount}:generateAccessToken`,
+    subject_token_supplier: { getSubjectToken: getVercelOidcToken },
+  });
+  if (!authClient) throw new Error("Could not build Google credentials from the Vercel OIDC token");
+  client = new BigQuery({ projectId: PROJECT, authClient });
   return client;
 }
 

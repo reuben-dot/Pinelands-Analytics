@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@google-cloud/bigquery": "^7.9.4",
+    "@vercel/functions": "^2.0.0",
     "echarts": "^5.6.0",
+    "google-auth-library": "^9.15.1",
     "next": "^15.3.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

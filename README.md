@@ -13,7 +13,7 @@ Data comes live from BigQuery (`equity-alpha.Source_Tables.Universal_NOCOLLT`) t
 ## How it fits together
 
 ```
-browser ──► /api/bonds?date=YYYY-MM-DD ──► BigQuery (read-only service account)
+browser ──► /api/bonds?date=YYYY-MM-DD ──► BigQuery (read-only service account, keyless via Vercel OIDC)
    │              (cached 6h at Vercel's edge)
    └─ components/BondChart.tsx  — ECharts scatter, filters, table (all client-side)
 ```
@@ -26,49 +26,68 @@ browser ──► /api/bonds?date=YYYY-MM-DD ──► BigQuery (read-only servi
 
 ## Setup
 
-### 1. Read-only service account (one time, in Google Cloud)
+The app signs in to Google **without a key**: Vercel gives each deployment a short-lived OIDC token, and Google's Workload Identity Federation exchanges it for access as a read-only service account. (The organization blocks service account keys, and this is the safer setup anyway.)
 
-Run in Cloud Shell or anywhere `gcloud` is signed in as a project owner:
+### 1. Read-only service account (done)
+
+`pinelands-analytics-reader@equity-alpha.iam.gserviceaccount.com` exists and has **BigQuery Data Viewer** on `Source_Tables` and `Snapshots`. It also needs to run query jobs:
+
+```bash
+gcloud projects add-iam-policy-binding equity-alpha \
+  --member serviceAccount:pinelands-analytics-reader@equity-alpha.iam.gserviceaccount.com \
+  --role roles/bigquery.jobUser --condition None
+```
+
+### 2. Turn on OIDC in Vercel
+
+Vercel → the pinelands-analytics project → **Settings → Security → Secure backend access with OIDC federation** → enable, issuer mode **Team**. Note your **team slug** (the part after vercel.com/ in your dashboard URL).
+
+### 3. Trust Vercel in Google Cloud (Cloud Shell)
 
 ```bash
 PROJECT=equity-alpha
+TEAM=<your-vercel-team-slug>
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
 SA=pinelands-analytics-reader@$PROJECT.iam.gserviceaccount.com
 
-gcloud iam service-accounts create pinelands-analytics-reader --project $PROJECT \
-  --display-name "Pinelands Analytics web app (read-only)"
+gcloud iam workload-identity-pools create vercel --project $PROJECT \
+  --location global --display-name "Vercel"
 
-# Can run query jobs in the project…
-gcloud projects add-iam-policy-binding $PROJECT \
-  --member serviceAccount:$SA --role roles/bigquery.jobUser
+gcloud iam workload-identity-pools providers create-oidc vercel --project $PROJECT \
+  --location global --workload-identity-pool vercel \
+  --issuer-uri "https://oidc.vercel.com/$TEAM" \
+  --allowed-audiences "https://vercel.com/$TEAM" \
+  --attribute-mapping "google.subject=assertion.sub,attribute.project=assertion.project_name" \
+  --attribute-condition "assertion.project_name == 'pinelands-analytics'"
 
-# …and read only the datasets the app needs.
-bq add-iam-policy-binding --member serviceAccount:$SA \
-  --role roles/bigquery.dataViewer $PROJECT:Source_Tables
-bq add-iam-policy-binding --member serviceAccount:$SA \
-  --role roles/bigquery.dataViewer $PROJECT:Snapshots
+# Only this Vercel project may act as the reader account
+gcloud iam service-accounts add-iam-policy-binding $SA --project $PROJECT \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/vercel/attribute.project/pinelands-analytics"
 
-# Key for Vercel
-gcloud iam service-accounts keys create key.json --iam-account $SA
+echo "GCP_PROJECT_NUMBER=$PROJECT_NUMBER"
 ```
 
-If key creation is refused, the organization has the `iam.disableServiceAccountKeyCreation` policy on (common for new orgs). Either allow keys for this project, or switch to Workload Identity Federation with Vercel's OIDC tokens.
+### 4. Vercel environment variables
 
-Delete `key.json` from your machine once it's in Vercel.
+Project → Settings → Environment Variables (Production and Preview):
 
-### 2. Vercel
+| Name | Value |
+|---|---|
+| `GCP_PROJECT_NUMBER` | printed by the last command above |
+| `GCP_SERVICE_ACCOUNT_EMAIL` | `pinelands-analytics-reader@equity-alpha.iam.gserviceaccount.com` |
+| `GCP_WORKLOAD_IDENTITY_POOL_ID` | `vercel` |
+| `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` | `vercel` |
+| `BQ_PROJECT` | `equity-alpha` |
+| `BQ_DATASET` / `BQ_TABLE` | optional; default `Source_Tables` / `Universal_NOCOLLT`. Use `Snapshots` / `Universal_NOCOLLT_20260904` for the frozen snapshot. |
 
-1. Import this repo in Vercel (framework: Next.js, defaults are fine).
-2. Add environment variables (Production and Preview):
-   - `GCP_SERVICE_ACCOUNT_KEY` — the entire contents of `key.json`
-   - `BQ_PROJECT` — `equity-alpha`
-   - `BQ_DATASET` / `BQ_TABLE` — optional; defaults to `Source_Tables` / `Universal_NOCOLLT`. Set them to `Snapshots` / `Universal_NOCOLLT_20260904` to read the frozen snapshot.
-3. Deploy.
+Then redeploy.
 
 ### Local development
 
 ```bash
-cp .env.example .env.local   # paste the key JSON on one line
 npm install
+npx vercel link && npx vercel env pull .env.local   # brings down the OIDC token and settings
 npm run dev
 ```
 
