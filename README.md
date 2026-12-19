@@ -57,8 +57,8 @@ gcloud iam workload-identity-pools providers create-oidc vercel --project $PROJE
   --location global --workload-identity-pool vercel \
   --issuer-uri "https://oidc.vercel.com/$TEAM" \
   --allowed-audiences "https://vercel.com/$TEAM" \
-  --attribute-mapping "google.subject=assertion.sub,attribute.project=assertion.project_name" \
-  --attribute-condition "assertion.project_name == 'pinelands-analytics'"
+  --attribute-mapping "google.subject=assertion.sub,attribute.project=assertion.project" \
+  --attribute-condition "assertion.project == 'pinelands-analytics'"
 
 # Only this Vercel project may act as the reader account
 gcloud iam service-accounts add-iam-policy-binding $SA --project $PROJECT \
