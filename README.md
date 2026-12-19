@@ -83,6 +83,17 @@ Project → Settings → Environment Variables (Production and Preview):
 
 Then redeploy.
 
+### 5. Site password
+
+Every page and `/api` route asks for a username and password (`middleware.ts`). Set both in Vercel → Settings → Environment Variables, then redeploy:
+
+| Name | Value |
+|---|---|
+| `SITE_USERNAME` | a username of your choice |
+| `SITE_PASSWORD` | a long random password |
+
+If either is missing the site refuses everyone. The data comes from licensed Bloomberg/Markit feeds, so keep the site behind this (or a proper sign-in) at all times.
+
 ### Local development
 
 ```bash
