@@ -11,8 +11,10 @@ import {
   ratingBucket,
   ratingLabel,
   sectorLabel,
+  GRADE_TENOR,
   type Bond,
   type BondsResponse,
+  type Grade,
   type Window,
 } from "@/lib/bonds";
 
@@ -270,6 +272,20 @@ export default function BondChart() {
     else next.add(key);
     apply(next);
   };
+  const allTenors = () => new Set(TENORS.map(String));
+  const ratingsOf = (g: Grade) => new Set(RATINGS.filter((r) => r.grade === g).map((r) => r.key));
+  const pickGrade = (g: Grade | "all") => {
+    if (g === "all") {
+      setRatings(new Set(RATINGS.map((r) => r.key)));
+      setTenors(allTenors());
+    } else {
+      setRatings(ratingsOf(g));
+      setTenors(new Set([String(GRADE_TENOR[g])]));
+    }
+  };
+  const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((x) => b.has(x));
+  const grade: Grade | "all" | null =
+    ratings.size === RATINGS.length ? "all" : sameSet(ratings, ratingsOf("IG")) ? "IG" : sameSet(ratings, ratingsOf("HY")) ? "HY" : null;
   const resetFilters = () => {
     setSectors(new Set(GROUPS.map((g) => g.key)));
     setRatings(new Set(RATINGS.map((r) => r.key)));
@@ -335,7 +351,7 @@ export default function BondChart() {
           <span>Ticker or issuer</span>
           <input id="q" className="search" type="search" placeholder="e.g. AAPL" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <button className="reset" onClick={resetFilters}>Reset filters</button>
+        <button className="reset" onClick={resetFilters}>Clear all filters</button>
       </div>
 
       <div className="lbl">Sector</div>
@@ -345,6 +361,14 @@ export default function BondChart() {
             <i style={{ background: `var(${g.color})` }} />
             {g.name}
             <b>{sectorCounts[g.key] || 0}</b>
+          </button>
+        ))}
+      </div>
+      <div className="lbl">Grade</div>
+      <div className="seg grade">
+        {([["all", "All"], ["IG", "Investment grade"], ["HY", "High yield"]] as const).map(([k, label]) => (
+          <button key={k} id={`grade-${k}`} aria-pressed={grade === k} onClick={() => pickGrade(k)}>
+            {label}
           </button>
         ))}
       </div>

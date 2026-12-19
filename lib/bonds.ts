@@ -53,14 +53,17 @@ const SECTOR_TO_GROUP: Record<string, string> = {};
 GROUPS.forEach((g) => g.sectors.forEach((s) => (SECTOR_TO_GROUP[s] = g.key)));
 export const groupOf = (sector: string) => SECTOR_TO_GROUP[sector] ?? "ind";
 
-export const RATINGS = [
-  { key: "aa", name: "Aaa–Aa" },
-  { key: "a", name: "A" },
-  { key: "baa", name: "Baa" },
-  { key: "ba", name: "Ba" },
-  { key: "b", name: "B" },
-  { key: "caa", name: "Caa & below" },
+export type Grade = "IG" | "HY";
+export const RATINGS: { key: string; name: string; grade: Grade }[] = [
+  { key: "aa", name: "Aaa–Aa", grade: "IG" },
+  { key: "a", name: "A", grade: "IG" },
+  { key: "baa", name: "Baa", grade: "IG" },
+  { key: "ba", name: "Ba", grade: "HY" },
+  { key: "b", name: "B", grade: "HY" },
+  { key: "caa", name: "Caa & below", grade: "HY" },
 ];
+// Starting tenor when a grade is picked: IG trades around the 10y, HY around the 5y.
+export const GRADE_TENOR: Record<Grade, number> = { IG: 10, HY: 5 };
 
 export function ratingBucket(r: string): string {
   const s = (r || "").toUpperCase();
