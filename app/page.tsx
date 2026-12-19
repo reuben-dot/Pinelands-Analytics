@@ -1,16 +1,57 @@
-import BondChart from "@/components/BondChart";
+import Link from "next/link";
 
-export default function Page() {
+const ANALYSES = [
+  {
+    href: "/relative-value",
+    title: "Bond relative value",
+    text: "Every on-the-run benchmark bond on one four-quadrant map: z-score against its index against its own spread percentile, over 3m, 6m or 1y.",
+    art: (
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <line x1="80" y1="6" x2="80" y2="94" className="ax" />
+        <line x1="6" y1="50" x2="154" y2="50" className="ax" />
+        {[
+          [30, 22, "--s1"], [48, 70, "--s2"], [62, 36, "--s3"], [96, 28, "--s4"], [118, 18, "--s1"], [104, 66, "--s6"],
+          [132, 40, "--s7"], [40, 84, "--s8"], [88, 80, "--s3"], [70, 58, "--s5"], [140, 74, "--s2"], [24, 46, "--s6"],
+        ].map(([x, y, c], i) => (
+          <circle key={i} cx={x as number} cy={y as number} r="4.5" style={{ fill: `var(${c})` }} />
+        ))}
+      </svg>
+    ),
+  },
+  {
+    href: "/movers",
+    title: "Top movers",
+    text: "The bonds that moved most over 5, 10, 20 or 60 trading days, ranked both ways — spread for investment grade, price for high yield.",
+    art: (
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        {[118, 96, 80, 62, 44].map((w, i) => (
+          <rect key={`a${i}`} x="10" y={8 + i * 9} width={w} height="6" rx="2" className="up" />
+        ))}
+        {[104, 86, 66, 50, 34].map((w, i) => (
+          <rect key={`b${i}`} x="10" y={56 + i * 9} width={w} height="6" rx="2" className="down" />
+        ))}
+      </svg>
+    ),
+  },
+];
+
+export default function Home() {
   return (
     <main>
       <section className="band">
         <div className="wrap">
-          <h1>Bond relative value</h1>
-          <p className="sub">
-            On-the-run 5, 10 and 30-year benchmark bonds. Z-score against the benchmark index on the x axis, the
-            bond&apos;s own spread percentile on the y axis.
-          </p>
-          <BondChart />
+          <h1>Pinelands Analytics</h1>
+          <p className="sub">Corporate bond analysis on the equity-alpha BigQuery data. Last good market date: 4 Sep 2026.</p>
+          <div className="cards">
+            {ANALYSES.map((a) => (
+              <Link key={a.href} href={a.href} className="card">
+                <div className="art">{a.art}</div>
+                <h2>{a.title}</h2>
+                <p>{a.text}</p>
+                <span className="go">Open →</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </main>

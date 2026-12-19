@@ -88,3 +88,32 @@ export function sectorLabel(s: string): string {
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+// ---- Top movers ----
+export const MOVE_WINDOWS = [5, 10, 20, 60] as const;
+export type MoveWindow = (typeof MOVE_WINDOWS)[number];
+
+export interface Mover {
+  cusip: string;
+  ticker: string;
+  description: string;
+  issuer: string;
+  rating: string;
+  sector: string;
+  benchIndex: "IG" | "HY";
+  tenor: number;
+  onTheRun: boolean;
+  oas: number | null;
+  price: number | null;
+  ytw: number | null;
+  outstandingBn: number | null;
+  dOas: Record<MoveWindow, number | null>; // bp, positive = widened
+  dPrice: Record<MoveWindow, number | null>; // points, positive = price up
+}
+
+export interface MoversResponse {
+  date: string;
+  dates: Partial<Record<MoveWindow | 0, string>>; // the actual dates compared, by trading days back
+  fetchedAt: string;
+  bonds: Mover[];
+}

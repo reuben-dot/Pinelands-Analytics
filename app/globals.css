@@ -84,3 +84,32 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .stack td { display: flow-root; border: 0; padding: 3px 0 3px 8em; white-space: normal; }
   .stack td::before { content: attr(data-l); float: left; width: 7.5em; margin-left: -8em; color: var(--ink2); }
 }
+
+/* ---- navigation & landing ---- */
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--focus); font-weight: 600; font-size: 14px; text-decoration: none; margin-bottom: 4px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 28px; }
+.card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; padding: 20px; color: var(--ink); text-decoration: none; background: var(--bg); transition: border-color 0.15s; }
+.card:hover { border-color: var(--axis); }
+.card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card .art { background: var(--panel); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.card svg { display: block; width: 100%; height: auto; max-height: 180px; }
+.card .ax { stroke: var(--axis); stroke-width: 1; }
+.card .up { fill: var(--s8); }
+.card .down { fill: var(--s1); }
+.card h2 { margin: 0 0 6px; }
+.card p { margin: 0 0 14px; color: var(--ink2); font-size: 15px; flex: 1; }
+.card .go { color: var(--focus); font-weight: 600; font-size: 14px; }
+
+/* ---- top movers ---- */
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; padding: 0; accent-color: var(--ink); }
+.movers { display: grid; gap: 8px; }
+.mover-block h2 { margin-top: 28px; }
+th.plain { padding: 8px 10px; }
+td.move { position: relative; min-width: 120px; }
+td.move .bar { position: absolute; right: 10px; top: 50%; height: 18px; transform: translateY(-50%); border-radius: 3px; opacity: 0.22; max-width: calc(100% - 20px); }
+td.move .bar.adverse { background: var(--s8); }
+td.move .bar.favourable { background: var(--s1); }
+td.move b { position: relative; }
+td.muted { color: var(--ink2); }
+@media (max-width: 600px) { td.move .bar { display: none; } }

@@ -1,6 +1,16 @@
-# Pinelands Analytics — Bond relative value
+# Pinelands Analytics
 
-A single-page Next.js app that plots on-the-run 5, 10 and 30-year benchmark bonds on a four-quadrant chart:
+Corporate bond analysis on the equity-alpha BigQuery data (`Source_Tables.Universal_NOCOLLT`), behind a site password.
+
+| Page | What it shows |
+|---|---|
+| `/` | Landing page linking the analyses |
+| `/relative-value` | Four-quadrant scatter of on-the-run benchmark bonds: z-score vs benchmark (x) against own spread percentile (y), over 3m / 6m / 1y |
+| `/movers` | Top movers over 5, 10, 20 or 60 trading days, both directions: spread change (bp) for investment grade, price change (points) for high yield |
+
+Both analyses share the same filters: sector, grade (investment grade picks Aaa–Baa and the 10y; high yield picks Ba and below and the 5y), rating bucket, benchmark tenor (5y, 10y, 30y), ticker/issuer search, and the as-of date. "Clear all filters" resets them.
+
+## Relative value page
 
 - **x axis:** z-score against the benchmark index over the chosen window (3m, 6m or 1y), capped at −3 to 3
 - **y axis:** the bond's own spread percentile over the same window, 0 to 100
@@ -13,14 +23,18 @@ Data comes live from BigQuery (`equity-alpha.Source_Tables.Universal_NOCOLLT`) t
 ## How it fits together
 
 ```
-browser ──► /api/bonds?date=YYYY-MM-DD ──► BigQuery (read-only service account, keyless via Vercel OIDC)
+browser ──► /api/bonds or /api/movers ?date=YYYY-MM-DD ──► BigQuery (read-only service account, keyless via Vercel OIDC)
    │              (cached 6h at Vercel's edge)
    └─ components/BondChart.tsx  — ECharts scatter, filters, table (all client-side)
 ```
 
 | File | What it does |
 |---|---|
-| `app/api/bonds/route.ts` | Parameterised query for one date; on-the-run bonds only; returns JSON |
+| `lib/bigquery.ts` | Keyless BigQuery client (Vercel OIDC → Workload Identity Federation) and table settings |
+| `app/api/bonds/route.ts` | Relative value: parameterised query for one date; on-the-run bonds only |
+| `app/api/movers/route.ts` | Top movers: each bond's OAS and price now vs 5/10/20/60 trading days back (dates present in the table) |
+| `components/Movers.tsx` | Movers filters, summary figures and the two ranked tables |
+| `middleware.ts` | Site password on every page and API route |
 | `components/BondChart.tsx` | Chart, filters, quadrant counts, table |
 | `lib/bonds.ts` | Types, sector colour groups, rating buckets, labels |
 
