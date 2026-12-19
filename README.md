@@ -1,4 +1,4 @@
-# SAM Analytics — Bond relative value
+# Pinelands Analytics — Bond relative value
 
 A single-page Next.js app that plots on-the-run 5, 10 and 30-year benchmark bonds on a four-quadrant chart:
 
@@ -32,10 +32,10 @@ Run in Cloud Shell or anywhere `gcloud` is signed in as a project owner:
 
 ```bash
 PROJECT=equity-alpha
-SA=sam-analytics-reader@$PROJECT.iam.gserviceaccount.com
+SA=pinelands-analytics-reader@$PROJECT.iam.gserviceaccount.com
 
-gcloud iam service-accounts create sam-analytics-reader --project $PROJECT \
-  --display-name "SAM Analytics web app (read-only)"
+gcloud iam service-accounts create pinelands-analytics-reader --project $PROJECT \
+  --display-name "Pinelands Analytics web app (read-only)"
 
 # Can run query jobs in the project…
 gcloud projects add-iam-policy-binding $PROJECT \

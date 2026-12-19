@@ -47,7 +47,7 @@ export async function GET(req: Request) {
       params: { date },
       types: { date: "DATE" },
       location: "US",
-      labels: { app: "sam-analytics" },
+      labels: { app: "pinelands-analytics" },
     });
 
     const bonds: Bond[] = rows.map((r: Record<string, unknown>) => ({
