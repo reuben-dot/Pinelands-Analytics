@@ -66,7 +66,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); out
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--ink2); font-weight: 600; cursor: pointer; user-select: none; }
+th { color: var(--ink2); font-weight: 600; padding: 0; }
+th .sort { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 8px 10px; cursor: pointer; color: var(--ink2); font-weight: 600; }
+th.num .sort { justify-content: flex-end; }
+th .sort span { opacity: 0.35; font-size: 12px; }
+th .sort:hover { color: var(--ink); }
+th .sort:hover span { opacity: 0.7; }
+th .sort.on { color: var(--ink); }
+th .sort.on span { opacity: 1; }
+th .sort:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
 @media (max-width: 600px) {

@@ -412,12 +412,21 @@ export default function BondChart() {
             <table className="stack">
               <thead>
                 <tr>
-                  {cols.map((c) => (
-                    <th key={c.key} className={c.num ? "num" : undefined} onClick={() => sortBy(c.key)}>
-                      {c.label}
-                      {sort.key === c.key ? (sort.dir < 0 ? " ↓" : " ↑") : ""}
-                    </th>
-                  ))}
+                  {cols.map((c) => {
+                    const active = sort.key === c.key;
+                    return (
+                      <th
+                        key={c.key}
+                        className={c.num ? "num" : undefined}
+                        aria-sort={active ? (sort.dir < 0 ? "descending" : "ascending") : "none"}
+                      >
+                        <button type="button" className={active ? "sort on" : "sort"} onClick={() => sortBy(c.key)}>
+                          {c.label}
+                          <span aria-hidden="true">{active ? (sort.dir < 0 ? "↓" : "↑") : "↕"}</span>
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -440,7 +449,8 @@ export default function BondChart() {
             </table>
           </div>
           <p className="note">
-            {list.length > 150 ? `Showing 150 of ${list.length.toLocaleString()}. Tap a column to sort; narrow the filters to see others.` : "Tap a column to sort."}
+            {`Sorted by ${cols.find((c) => c.key === sort.key)?.label}, ${sort.dir < 0 ? "highest first" : "lowest first"}. `}
+            {list.length > 150 ? `Showing 150 of ${list.length.toLocaleString()}; narrow the filters to see others.` : ""}
           </p>
         </>
       )}
