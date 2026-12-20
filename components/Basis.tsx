@@ -310,7 +310,7 @@ export default function Basis() {
     c.setOption(
       {
         animation: false,
-        grid: { left: 150, right: 24, top: 30, bottom: 30 },
+        grid: { left: 150, right: 24, top: 20, bottom: 56 },
         tooltip: {
           trigger: "item",
           confine: true,
@@ -343,7 +343,7 @@ export default function Basis() {
           type: "value",
           name: "Basis (bp)",
           nameLocation: "middle",
-          nameGap: 22,
+          nameGap: 32,
           nameTextStyle: { color: p.ink2, fontSize: 12 },
           axisLabel: { color: p.ink2, fontSize: 11 },
           splitLine: { lineStyle: { color: p.line } },
@@ -507,7 +507,7 @@ export default function Basis() {
 
       <h2>Basis against its normal range</h2>
       <p className="note">Shaded bar: {win} mean ± {sigma}σ, with the mean marked. Dot: basis on {prettyDate(data?.date)}, red above the range, blue below. Largest basis at the top.</p>
-      <div ref={rangeEl} className="range-chart" style={{ height: Math.max(160, list.length * 26 + 70) }} />
+      <div ref={rangeEl} className="range-chart" style={{ height: Math.max(180, list.length * 26 + 90) }} />
 
       {list.length > 0 && (
         <>
