@@ -56,8 +56,8 @@ export default function Home() {
     <main>
       <section className="band">
         <div className="wrap">
-          <h1>Pinelands Analytics</h1>
-          <p className="sub">Corporate bond analysis on the equity-alpha BigQuery data. Last good market date: 4 Sep 2026.</p>
+          <h1>Pinelands Analytics - Home Page</h1>
+          <p className="sub">All analyses based on proprietary Pinelands Google Cloud Storage and BigQuery data. Last good market date: 4 Sep 2026.</p>
           <div className="cards">
             {ANALYSES.map((a) => (
               <Link key={a.href} href={a.href} className="card">
