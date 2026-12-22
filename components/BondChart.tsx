@@ -20,7 +20,7 @@ import {
 
 const DEFAULT_DATE = "2026-09-04";
 const TENORS = [5, 10, 30];
-type SortKey = "ticker" | "description" | "rating" | "sector" | "bench" | "oas" | "z" | "pct";
+type SortKey = "ticker" | "description" | "rating" | "sector" | "bench" | "oas" | "price" | "z" | "pct";
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -121,6 +121,12 @@ export default function BondChart() {
     return { list, noHistory, sectorCounts, ratingCounts, tenorCounts };
   }, [bonds, win, sectors, ratings, tenors, query, zRange, pRange]);
 
+  // Axes zoom to the z-score / percentile filters (kept within the caps, and never empty).
+  const zLo = clamp(Math.min(zRange[0], zRange[1]), -3, 3);
+  const zHi = Math.max(clamp(Math.max(zRange[0], zRange[1]), -3, 3), zLo + 0.1);
+  const pLo = clamp(Math.min(pRange[0], pRange[1]), 0, 100);
+  const pHi = Math.max(clamp(Math.max(pRange[0], pRange[1]), 0, 100), pLo + 1);
+
   // Draw the chart.
   useEffect(() => {
     if (!chartEl.current) return;
@@ -178,7 +184,10 @@ export default function BondChart() {
     series.push({
       type: "scatter",
       data: [],
-      markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: axis, type: "solid", width: 1 }, data: [{ xAxis: 0 }, { yAxis: 50 }] },
+      markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: axis, type: "solid", width: 1 }, data: [
+        ...(zLo < 0 && zHi > 0 ? [{ xAxis: 0 }] : []),
+        ...(pLo < 50 && pHi > 50 ? [{ yAxis: 50 }] : []),
+      ] },
     });
 
     const corner = (pos: Record<string, number>, text: string) => ({
@@ -205,12 +214,12 @@ export default function BondChart() {
           },
         },
         xAxis: {
-          min: -3, max: 3, interval: 1,
+          min: zLo, max: zHi, ...(zLo === -3 && zHi === 3 ? { interval: 1 } : {}),
           name: `Z-score vs benchmark (${win})`, nameLocation: "middle", nameGap: 30, nameTextStyle: { color: ink2, fontSize: 13 },
           axisLine: { lineStyle: { color: axis } }, axisTick: { show: false }, axisLabel: { color: ink2 }, splitLine: { lineStyle: { color: line } },
         },
         yAxis: {
-          min: 0, max: 100, interval: 25,
+          min: pLo, max: pHi, ...(pLo === 0 && pHi === 100 ? { interval: 25 } : {}),
           name: `Spread percentile (${win})`, nameLocation: "middle", nameGap: 34, nameTextStyle: { color: ink2, fontSize: 13 },
           axisLine: { lineStyle: { color: axis } }, axisTick: { show: false }, axisLabel: { color: ink2 }, splitLine: { lineStyle: { color: line } },
         },
@@ -224,7 +233,7 @@ export default function BondChart() {
       } as echarts.EChartsOption,
       { notMerge: true },
     );
-  }, [list, win, sectors, theme]);
+  }, [list, win, sectors, theme, zLo, zHi, pLo, pHi]);
 
   useEffect(() => {
     if (!chartEl.current) return;
@@ -255,6 +264,7 @@ export default function BondChart() {
       sector: (b) => b.sector,
       bench: (b) => b.benchIndex + b.tenor,
       oas: (b) => b.oas ?? -Infinity,
+      price: (b) => b.price ?? -Infinity,
       z: (b) => b.z[win] ?? -Infinity,
       pct: (b) => b.pct[win] ?? -Infinity,
     };
@@ -307,6 +317,7 @@ export default function BondChart() {
     { key: "sector", label: "Sector" },
     { key: "bench", label: "Bench" },
     { key: "oas", label: "OAS", num: true },
+    { key: "price", label: "Price", num: true },
     { key: "z", label: "Z", num: true },
     { key: "pct", label: "Pctile", num: true },
   ];
@@ -440,6 +451,7 @@ export default function BondChart() {
                       <td data-l="Sector"><span className="dot" style={{ background: `var(${g?.color})` }} />{sectorLabel(b.sector)}</td>
                       <td data-l="Bench">{b.benchIndex} {b.tenor}y</td>
                       <td data-l="OAS" className="num">{fx(b.oas, 0)}</td>
+                      <td data-l="Price" className="num">{fx(b.price, 2)}</td>
                       <td data-l="Z" className="num">{fx(b.z[win], 2)}</td>
                       <td data-l="Pctile" className="num">{fx(b.pct[win], 0)}</td>
                     </tr>
