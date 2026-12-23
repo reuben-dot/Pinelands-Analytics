@@ -8,6 +8,7 @@ Corporate bond analysis on the equity-alpha BigQuery data (`Source_Tables.Univer
 | `/relative-value` | Four-quadrant scatter of on-the-run benchmark bonds: z-score vs benchmark (x) against own spread percentile (y), over 3m / 6m / 1y |
 | `/movers` | Top movers over 5, 10, 20 or 60 trading days, both directions: spread change (bp) for investment grade, price change (points) for high yield |
 | `/basis` | Bond–CDS basis for CDX IG/HY names (`Universal_Basis`): names 2σ+ from their 6m / 1y / 2y norm, a range chart of every name against its normal band, and a basis history chart per issuer showing the 5y benchmark bond paired on each date |
+| `/curves` | CDS curves from `CDS_Data_CLEAN` (senior USD): 5y points upfront (x) against 5y − 2y points upfront (y), then each name's 5y − 2y history, most dislocated vs its own 6m / 1y / 2y history first. Filters: grade and rating (Markit implied), running coupon, sector, min 5y spread |
 
 Both analyses share the same filters: sector, grade (investment grade picks Aaa–Baa and the 10y; high yield picks Ba and below and the 5y), rating bucket, benchmark tenor (5y, 10y, 30y), ticker/issuer search, and the as-of date. "Clear all filters" resets them.
 
@@ -39,6 +40,9 @@ browser ──► /api/bonds or /api/movers ?date=YYYY-MM-DD ──► BigQuery 
 | `app/api/basis/route.ts` | Paired names on the as-of date with basis mean / std / count over 6m, 1y, 2y |
 | `app/api/basis/series/route.ts` | Daily basis history (with the paired bond each day) for up to 60 names |
 | `components/Basis.tsx` | Basis filters, highlights, range chart and per-issuer small multiples |
+| `lib/cds.ts`, `lib/curves.ts` | CDS table settings, daily 2y/5y query, curves types and z-score |
+| `app/api/curves/route.ts`, `app/api/curves/series/route.ts` | Curve snapshot with slope stats; slope history for up to 60 names |
+| `components/Curves.tsx` | Curves filters, scatter and per-name slope history |
 | `middleware.ts` | Site password on every page and API route |
 | `components/BondChart.tsx` | Chart, filters, quadrant counts, table |
 | `lib/bonds.ts` | Types, sector colour groups, rating buckets, labels |

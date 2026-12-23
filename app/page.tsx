@@ -49,6 +49,23 @@ const ANALYSES = [
       </svg>
     ),
   },
+  {
+    href: "/curves",
+    title: "CDS curves",
+    text: "Every single-name CDS curve on one chart: 5y points upfront against 5y minus 2y, with each name's slope history ranked by how far it sits from its own norm.",
+    art: (
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <line x1="6" y1="94" x2="154" y2="94" className="ax" />
+        <line x1="6" y1="6" x2="6" y2="94" className="ax" />
+        {[
+          [18, 82, "--s1"], [28, 78, "--s3"], [38, 74, "--s2"], [50, 70, "--s4"], [60, 62, "--s1"], [72, 60, "--s6"],
+          [84, 50, "--s5"], [96, 46, "--s2"], [110, 36, "--s7"], [124, 30, "--s3"], [138, 20, "--s6"], [66, 40, "--s2"],
+        ].map(([x, y, c], i) => (
+          <circle key={i} cx={x as number} cy={y as number} r="4.5" style={{ fill: `var(${c})` }} />
+        ))}
+      </svg>
+    ),
+  },
 ];
 
 export default function Home() {
