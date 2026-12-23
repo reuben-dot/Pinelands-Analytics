@@ -18,7 +18,7 @@ import {
 } from "@/lib/curves";
 
 const DEFAULT_DATE = "2026-09-04";
-const SIGMAS = [1.5, 2, 2.5, 3];
+const SIGMAS = [1, 1.5, 2, 2.5, 3];
 const MAX_CHARTS = 40;
 type Grade = "all" | "IG" | "HY";
 type Coupon = "all" | "100" | "500";
@@ -139,7 +139,7 @@ export default function Curves() {
   const [data, setData] = useState<CurvesResponse | null>(null);
   const [status, setStatus] = useState<{ text: string; err: boolean }>({ text: "Loading CDS curves…", err: false });
   const [win, setWin] = useState<CurveWindow>("2y");
-  const [sigma, setSigma] = useState(2);
+  const [sigma, setSigma] = useState(1);
   const [grade, setGrade] = useState<Grade>("all");
   const [coupon, setCoupon] = useState<Coupon>("all");
   const [sectors, setSectors] = useState<Set<string>>(() => new Set(CDS_GROUPS.map((g) => g.key)));
@@ -356,7 +356,7 @@ export default function Curves() {
     setSectors(new Set(CDS_GROUPS.map((g) => g.key)));
     setRatings(new Set(CDS_RATINGS.map((r) => r.key)));
     setMinSpread(400);
-    setSigma(2);
+    setSigma(1);
     setDislocatedOnly(true);
     setQuery("");
   };
@@ -371,14 +371,6 @@ export default function Curves() {
           <div className="seg">
             {CURVE_WINDOWS.map((w) => (
               <button key={w} id={`w${w}`} aria-pressed={win === w} onClick={() => setWin(w)}>{w}</button>
-            ))}
-          </div>
-        </div>
-        <div className="grp">
-          <span>Dislocation threshold</span>
-          <div className="seg">
-            {SIGMAS.map((s) => (
-              <button key={s} id={`sig${s}`} aria-pressed={sigma === s} onClick={() => setSigma(s)}>{s}σ</button>
             ))}
           </div>
         </div>
@@ -440,6 +432,14 @@ export default function Curves() {
         <>
           <h2>5y − 2y through time</h2>
           <div className="ctl" style={{ marginTop: 0 }}>
+        <div className="grp">
+          <span>Dislocation threshold</span>
+          <div className="seg">
+            {SIGMAS.map((s) => (
+              <button key={s} id={`sig${s}`} aria-pressed={sigma === s} onClick={() => setSigma(s)}>{s}σ</button>
+            ))}
+          </div>
+        </div>
             <label className="check">
               <input id="disloc" type="checkbox" checked={dislocatedOnly} onChange={(e) => setDislocatedOnly(e.target.checked)} />
               Dislocated only ({sigma}σ+)
