@@ -47,6 +47,7 @@ export interface CurveStats {
 export interface CurveName {
   date: string;
   redCode: string;
+  family: "IG" | "HY"; // CDX index membership
   ticker: string;
   name: string;
   sector: string;

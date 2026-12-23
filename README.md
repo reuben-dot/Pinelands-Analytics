@@ -8,7 +8,7 @@ Corporate bond analysis on the equity-alpha BigQuery data (`Source_Tables.Univer
 | `/relative-value` | Four-quadrant scatter of on-the-run benchmark bonds: z-score vs benchmark (x) against own spread percentile (y), over 3m / 6m / 1y |
 | `/movers` | Top movers over 5, 10, 20 or 60 trading days, both directions: spread change (bp) for investment grade, price change (points) for high yield |
 | `/basis` | Bond–CDS basis for CDX IG/HY names (`Universal_Basis`): names 2σ+ from their 6m / 1y / 2y norm, a range chart of every name against its normal band, and a basis history chart per issuer showing the 5y benchmark bond paired on each date |
-| `/curves` | CDS curves from `CDS_Data_CLEAN` (senior USD): 5y points upfront (x) against 5y − 2y points upfront (y), then each name's 5y − 2y history, most dislocated vs its own 6m / 1y / 2y history first. Filters: grade and rating (Markit implied), running coupon, sector, min 5y spread |
+| `/curves` | CDS curves from `CDS_Data_CLEAN` (senior USD), CDX IG and HY constituents only (membership from `Universal_Basis` on the as-of date): 5y points upfront (x) against 5y − 2y points upfront (y), then each name's 5y − 2y history, most dislocated vs its own 6m / 1y / 2y history first. Filters: index (CDX IG / HY), rating (Markit implied), running coupon, sector, min 5y spread |
 
 Both analyses share the same filters: sector, grade (investment grade picks Aaa–Baa and the 10y; high yield picks Ba and below and the 5y), rating bucket, benchmark tenor (5y, 10y, 30y), ticker/issuer search, and the as-of date. "Clear all filters" resets them.
 

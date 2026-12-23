@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { bigquery } from "@/lib/bigquery";
-import { CDS_TABLE_OK, curveDaily } from "@/lib/cds";
+import { BASIS_TABLE_REF, CDS_TABLE_OK, curveDaily } from "@/lib/cds";
 import type { CurveName, CurvesResponse } from "@/lib/curves";
 
 export const runtime = "nodejs";
@@ -19,14 +19,21 @@ export async function GET(req: Request) {
     `AVG(IF(${win(iv)}, slope, NULL)) AS mean_${k}, STDDEV_SAMP(IF(${win(iv)}, slope, NULL)) AS std_${k}, COUNTIF(${win(iv)}) AS n_${k}`;
   const query = `${curveDaily("Date <= DATE(@date) AND Date > DATE_SUB(DATE(@date), INTERVAL 2 YEAR)")},
     asof AS (SELECT MAX(Date) AS dd FROM c),
-    st AS (SELECT RedCode, ${stat("6m", "6 MONTH")}, ${stat("1y", "1 YEAR")}, ${stat("2y", "2 YEAR")} FROM c GROUP BY RedCode)
-    SELECT x.*, st.* EXCEPT (RedCode) FROM c x JOIN asof ON x.Date = asof.dd JOIN st USING (RedCode)`;
+    -- CDX IG / HY constituents on the as-of date (same membership as the basis screen)
+    mem AS (
+      SELECT red_code AS RedCode, ANY_VALUE(index_family) AS family FROM ${BASIS_TABLE_REF}
+      WHERE Date = (SELECT MAX(Date) FROM ${BASIS_TABLE_REF} WHERE Date <= DATE(@date) AND Date > DATE_SUB(DATE(@date), INTERVAL 14 DAY))
+      GROUP BY red_code
+    ),
+    st AS (SELECT RedCode, ${stat("6m", "6 MONTH")}, ${stat("1y", "1 YEAR")}, ${stat("2y", "2 YEAR")} FROM c WHERE RedCode IN (SELECT RedCode FROM mem) GROUP BY RedCode)
+    SELECT x.*, mem.family, st.* EXCEPT (RedCode) FROM c x JOIN asof ON x.Date = asof.dd JOIN mem USING (RedCode) JOIN st USING (RedCode)`;
 
   try {
     const [rows] = await bigquery().query({ query, params: { date }, useLegacySql: false, location: "US", labels: { app: "pinelands-analytics" } });
     const names: CurveName[] = rows.map((r: Record<string, unknown>) => ({
       date: dateStr(r.Date),
       redCode: s(r.RedCode),
+      family: s(r.family) === "HY" ? "HY" : "IG",
       ticker: s(r.Ticker),
       name: s(r.ShortName),
       sector: s(r.Sector),

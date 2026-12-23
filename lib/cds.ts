@@ -2,7 +2,9 @@ import { PROJECT } from "@/lib/bigquery";
 
 const DATASET = process.env.BQ_DATASET || "Source_Tables";
 const CDS = process.env.BQ_CDS_TABLE || "CDS_Data_CLEAN";
-export const CDS_TABLE_OK = /^[A-Za-z0-9_-]+$/.test(CDS) && /^[A-Za-z0-9_-]+$/.test(DATASET);
+const BASIS = process.env.BQ_BASIS_TABLE || "Universal_Basis";
+export const CDS_TABLE_OK = [CDS, DATASET, BASIS].every((t) => /^[A-Za-z0-9_-]+$/.test(t));
+export const BASIS_TABLE_REF = `\`${PROJECT}.${DATASET}.${BASIS}\``;
 export const CDS_TABLE_REF = `\`${PROJECT}.${DATASET}.${CDS}\``;
 
 // One row per name per day with both the 2y and 5y legs, in points upfront and bp.

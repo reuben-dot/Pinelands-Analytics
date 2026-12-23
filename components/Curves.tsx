@@ -169,7 +169,7 @@ export default function Curves() {
         setSeriesKey("");
         setStatus(
           body.names.length
-            ? { text: `${body.names.length} CDS names with 2y and 5y quotes on ${prettyDate(body.date)}`, err: false }
+            ? { text: `${body.names.length} CDX IG and HY names with 2y and 5y quotes on ${prettyDate(body.date)}`, err: false }
             : { text: `No CDS curves on or before ${date}.`, err: true },
         );
       })
@@ -193,15 +193,15 @@ export default function Curves() {
   // Filters shared by the scatter and the time series.
   const { list, counts } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const counts = { sector: {} as Record<string, number>, rating: {} as Record<string, number> };
+    const counts = { sector: {} as Record<string, number>, rating: {} as Record<string, number>, family: { IG: 0, HY: 0 } as Record<string, number> };
     const list: CurveName[] = [];
     for (const n of names) {
       if ((n.s5 ?? 0) < minSpread) continue;
       if (coupon !== "all" && String(n.coupon) !== coupon) continue;
       const rb = cdsRatingBucket(n.rating);
       const g = cdsGroupOf(n.sector);
-      const gr = CDS_RATINGS.find((r) => r.key === rb)?.grade;
-      if (grade !== "all" && gr !== grade) continue;
+      counts.family[n.family]++;
+      if (grade !== "all" && n.family !== grade) continue;
       counts.sector[g] = (counts.sector[g] || 0) + 1;
       counts.rating[rb] = (counts.rating[rb] || 0) + 1;
       if (!sectors.has(g) || !ratings.has(rb)) continue;
@@ -270,7 +270,7 @@ export default function Curves() {
       const s = n.stats[win];
       return `<div style="font-size:13px;line-height:1.4;max-width:300px;white-space:normal">
         <div style="font-weight:700;font-size:15px">${esc(n.ticker)} · ${esc(n.name)}</div>
-        <div style="color:${p.ink2};margin:2px 0 6px">${esc(n.sector)} · Markit implied ${esc(n.rating || "NR")} · ${n.coupon}bp coupon</div>
+        <div style="color:${p.ink2};margin:2px 0 6px">CDX ${n.family} · ${esc(n.sector)} · Markit implied ${esc(n.rating || "NR")} · ${n.coupon}bp coupon</div>
         <table style="border-collapse:collapse;width:100%">
           ${row(p.ink2, "5y upfront", `<b>${signed(n.u5)} pts</b>`)}
           ${row(p.ink2, "5y − 2y upfront", `<b>${signed(n.slope)} pts</b>`)}
@@ -350,10 +350,6 @@ export default function Curves() {
     else next.add(key);
     apply(next);
   };
-  const pickGrade = (g: Grade) => {
-    setGrade(g);
-    setRatings(new Set(CDS_RATINGS.filter((r) => g === "all" || r.grade === g).map((r) => r.key)));
-  };
   const clearAll = () => {
     setGrade("all");
     setCoupon("all");
@@ -401,10 +397,10 @@ export default function Curves() {
         <button className="reset" onClick={clearAll}>Clear all filters</button>
       </div>
 
-      <div className="lbl">Grade (Markit implied rating)</div>
+      <div className="lbl">Index</div>
       <div className="seg grade">
-        {([["all", "All"], ["IG", "Investment grade"], ["HY", "High yield"]] as const).map(([k, l]) => (
-          <button key={k} id={`grade-${k}`} aria-pressed={grade === k} onClick={() => pickGrade(k)}>{l}</button>
+        {([["all", "All"], ["IG", `CDX IG (${counts.family.IG})`], ["HY", `CDX HY (${counts.family.HY})`]] as const).map(([k, l]) => (
+          <button key={k} id={`fam-${k}`} aria-pressed={grade === k} onClick={() => setGrade(k)}>{l}</button>
         ))}
       </div>
       <div className="lbl">Running coupon</div>
@@ -423,7 +419,7 @@ export default function Curves() {
           </button>
         ))}
       </div>
-      <div className="lbl">Rating</div>
+      <div className="lbl">Rating (Markit implied)</div>
       <div className="chips">
         {CDS_RATINGS.map((r) => (
           <button key={r.key} id={`rat-${r.key}`} className="chip" aria-pressed={ratings.has(r.key)} onClick={() => toggle(ratings, r.key, setRatings)}>
