@@ -144,7 +144,7 @@ export default function Curves() {
   const [coupon, setCoupon] = useState<Coupon>("all");
   const [sectors, setSectors] = useState<Set<string>>(() => new Set(CDS_GROUPS.map((g) => g.key)));
   const [ratings, setRatings] = useState<Set<string>>(() => new Set(CDS_RATINGS.map((r) => r.key)));
-  const [minSpread, setMinSpread] = useState(0);
+  const [minSpread, setMinSpread] = useState(400);
   const [query, setQuery] = useState("");
   const [dislocatedOnly, setDislocatedOnly] = useState(true);
   const [series, setSeries] = useState<Record<string, CurvePoint[]>>({});
@@ -355,7 +355,7 @@ export default function Curves() {
     setCoupon("all");
     setSectors(new Set(CDS_GROUPS.map((g) => g.key)));
     setRatings(new Set(CDS_RATINGS.map((r) => r.key)));
-    setMinSpread(0);
+    setMinSpread(400);
     setSigma(2);
     setDislocatedOnly(true);
     setQuery("");
